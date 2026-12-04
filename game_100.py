@@ -1,9 +1,8 @@
+
 import pygame
 import os
 import sys
 import inventory_100
-
-#test comment
  
 pygame.init()
  
@@ -115,10 +114,20 @@ responses = {
         ],
         "3": [
             "Not my problem.....",
-            "If you want to join...then go get a weapon."
+            "If you want to join...then go get a weapon." 
         ]
     },
- 
+
+    "pirate_return": {
+        "1": [
+                    "YOU HAVEN'T GOT A WEAPON!",
+                    "GO BACK INTO THE FOREST AND FIND ONE!"
+                ],
+        "2": [
+                    "EXCELLENT! YOU HAVE FOUND A WEAPON!",
+                    "WELCOME ABOARD MY CREW!" ]
+    },
+
     "forest": {
         "1": [
             "You decide to go in further....."
@@ -280,44 +289,67 @@ while running:
                         elif key == "3":
                             start_response(key, get_inventory())
  
+           
             # RESPONSES
             elif state == "response":
- 
+
                 if event.key == pygame.K_RETURN:
                     branch_index += 1
- 
+
                     if branch_index >= len(selected_branch):
- 
-                        # PIRATE TO FOREST
+
+                        # PIRATE RESPONSES
                         if area == "pirate":
-                            area = "forest"
-                            state = "dialogue"
-                            line_index = 0
- 
+
+                            if selected_choice == "4":
+                                area = "forest"
+                                state = "choice"
+                                print("Sent back to forest.")
+
+                            elif selected_choice == "5":
+                                state = "choice"
+                                print("Welcome aboard!")
+
+                            else:
+                                area = "forest"
+                                state = "dialogue"
+                                line_index = 0
+
                         # FOREST RESPONSES
                         elif area == "forest":
- 
+
                             if selected_choice == "1":
                                 state = "deeper"
- 
+
                             elif selected_choice == "5":
                                 area = "pirate"
-                                state = "choice"
+
+                                if "Sword" not in inventory_100.inventory:
+                                    selected_choice = "4"
+                                    selected_branch = responses["pirate_return"]["1"]
+                                else:
+                                    selected_choice = "5"
+                                    selected_branch = responses["pirate"]["2"]
+
+                                branch_index = 0
+                                state = "response"
+
                                 print("Returned to captain.")
- 
+
                             else:
                                 state = "choice"
- 
+
                         # WILDERNESS RESPONSES
                         elif area == "wilderness":
- 
+
                             if selected_choice == "2":
                                 area = "forest"
                                 state = "choice"
                                 print("Returned to forest entrance.")
- 
+
                             else:
                                 state = "choice"
+
  
             # ENTER WILDERNESS
             elif state == "deeper":
