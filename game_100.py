@@ -1,8 +1,18 @@
-
+import character_100
 import pygame
 import os
 import sys
 import inventory_100
+
+def start_game():
+    pygame.init()
+     
+    # WINDOW
+    screen = pygame.display.set_mode((800, 600))
+    pygame.display.set_caption("Pirate Adventure")
+     
+    font = pygame.font.Font(None, 32)
+    clock = pygame.time.Clock()
  
 pygame.init()
  
@@ -125,7 +135,9 @@ responses = {
                 ],
         "2": [
                     "EXCELLENT! YOU HAVE FOUND A WEAPON!",
-                    "WELCOME ABOARD MY CREW!" ]
+                    "WELCOME ABOARD MY CREW!....",
+                    "urm......",
+                    "whats your name exactly....??" ]
     },
 
     "forest": {
@@ -329,7 +341,7 @@ while running:
                                     selected_branch = responses["pirate_return"]["1"]
                                 else:
                                     selected_choice = "5"
-                                    selected_branch = responses["pirate"]["2"]
+                                    selected_branch = responses["pirate_return"]["2"]
 
                                 branch_index = 0
                                 state = "response"

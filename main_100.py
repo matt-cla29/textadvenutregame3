@@ -1,56 +1,59 @@
 import pygame
-import inventory_100
+import sys
 import game_100
-import character_100
-import os
+
+pygame.init()
 
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Pygame Text Example")
+pygame.display.set_caption("Pirate Adventure")
 
-# open page
+clock = pygame.time.Clock()
 
-# intro section 
-try:
-    image_path2 = os.path.join(os.path.dirname(__file__), "images", "island.png")
-    surface2 = pygame.image.load(image_path2).convert()
-    surface2 = pygame.transform.scale(surface2, (800, 600))
-except:
-    surface2 = pygame.Surface((800, 600))
-    surface2.fill((30, 30, 50))
+title_font = pygame.font.Font(None, 75)
+button_font = pygame.font.Font(None, 50)
 
-# Box dimensions
-text_box_rect = pygame.Rect(0, 0, 800, 230)
-text_box_rect.center = (500, 500)
+start_button = pygame.Rect(300, 300, 200, 70)
 
-pygame.draw.rect(screen, (255, 215, 0), text_box_rect)
+menu = True
 
-def draw_dialogue(surface_to_draw):
-    """Handles rendering text depending on the current game state."""
-    gold_color = (255, 215, 0)
-    white_color = (255, 255, 255)
-    
-    if current_state == "dialogue":
-        # Render standard dialogue line
-        text_surf = game_font.render(dialogue_lines[current_line_index], True, white_color)
-        text_rect = text_surf.get_rect(center=(400, 500))
-        surface_to_draw.blit(text_surf, text_rect)
-        
-    elif current_state == "choice":
-        # Multi-line choice rendering (since \n doesn't work in a single render call)
-        choice_lines = [
-            "1: start",
-            "2: help",
-            "3: exit"
-        ]
+while menu:
 
-current_line_index = 0
-current_state = "dialogue"  # Options: "dialogue", "choice", "response"
-selected_branch = []
-branch_index = 0
-        
-        # Render each choice line with vertical offset padding
-        for i, line in enumerate(choice_lines):
-            color = gold_color if i == 0 else white_color
-            text_surf = game_font.render(line, True, color)
-            text_rect = text_surf.get_rect(topleft=(50, 410 + (i * 35)))
-            surface_to_draw.blit(text_surf, text_rect)
+    screen.fill((30, 50, 70))
+
+    # GAME TITLE
+    title = title_font.render("PIRATE ADVENTURE", True, (255, 255, 255))
+    screen.blit(title, (400 - title.get_width() // 2, 100))
+
+    # START BUTTON
+    mouse_pos = pygame.mouse.get_pos()
+
+    if start_button.collidepoint(mouse_pos):
+        colour = (80, 180, 80)
+    else:
+        colour = (40, 120, 60)
+
+    pygame.draw.rect(screen, colour, start_button, border_radius=12)
+
+    start_text = button_font.render("START", True, (255, 255, 255))
+
+    screen.blit(start_text, (
+        start_button.centerx - start_text.get_width() // 2,
+        start_button.centery - start_text.get_height() // 2
+    ))
+
+    for event in pygame.event.get():
+
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+        if event.type == pygame.MOUSEBUTTONDOWN:
+
+            if start_button.collidepoint(event.pos):
+                menu = False
+
+    pygame.display.flip()
+    clock.tick(60)
+
+# START THE ACTUAL GAME
+game_100.start_game()
