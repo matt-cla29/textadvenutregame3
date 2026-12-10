@@ -4,6 +4,8 @@ import os
 import sys
 import inventory_100
 
+player_name = ""
+
 def start_game():
     pygame.init()
      
@@ -46,6 +48,7 @@ def load_image(name, size=(800, 600), alpha=False):
 island = load_image("island.png")
 forest = load_image("forest.png")
 wilderness = load_image("wilderness.png")
+boat = load_image("boat.png", (800, 600), True)
 pirate = load_image("pirate.png", (150, 200), True)
  
 # GAME VARIABLES
@@ -73,6 +76,18 @@ dialogues = {
         "Well I guess I can let you join......",
         "BUT YOU MUST PROVE YOURSELF WORTHY.....",
         "Find me a weapon and I'll let you join our crew!"
+    ],
+
+    "journey_continues": [
+        f"Welcome aboard, well done on finding that weapon",
+        "well...i guess a deal is a deal, you can join our crew now.",
+        "BUT BE WARNED!!!, the sea is not safe you know...",
+        "WELCOME......on me ship!"
+    ],
+
+    "captain_on_boat": [
+        "Welcome aboard, ready to start sailing?",
+        "we have a long journey ahead of us.."
     ],
  
     "forest": [
@@ -107,6 +122,17 @@ choices = {
         "1: Look around",
         "2: Turn back",
         "3: Check inventory"
+    ],
+    "boat": [
+        "1: look around",
+        "2: check inventory",
+        "3: talk to the captain",
+        "4: check mission"
+    ],
+    "boat_items": [
+        "1: bucket",
+        "2: old pistol",
+        "3: map"
     ]
 }
  
@@ -128,6 +154,24 @@ responses = {
         ]
     },
 
+    "boat": {
+        "1": [
+            "you look around the boat",
+            "you find a bucket, a old pistol, and a map attached to the wall"
+        ],
+        "2": [
+            "you check your inventory",
+            "you have a sword in your inventory"
+        ],
+        "3": [
+            "you decide to go and talk to the captain.."
+        ],
+        "4": [
+            "you check the mission",
+            "go talk to the captain"
+        ]
+    },
+
     "pirate_return": {
         "1": [
                     "YOU HAVEN'T GOT A WEAPON!",
@@ -139,7 +183,7 @@ responses = {
                     "urm......",
                     "whats your name exactly....??" ]
     },
-
+    
     "forest": {
         "1": [
             "You decide to go in further....."
@@ -197,6 +241,15 @@ def draw_text(message, x=30, y=470):
         text = font.render(line, True, white)
         screen.blit(text, (x, y))
         y += 35
+
+def draw_naming_character():
+
+    pygame.draw.rect(screen, (120, 30, 30), text_box)
+    draw_text("Enter your character's name (Press ENTER to confirm):", 30, 390)
+    pygame.draw.rect(screen, (255, 255, 255), (30, 430, 740, 40))
+    name_text = font.render(player_name, True, (0, 0, 0))
+    screen.blit(name_text, (35, 435))
+    draw_text("Press ENTER to confirm your name.", 30, 520)
  
  
 # INVENTORY
@@ -229,7 +282,9 @@ def get_background():
         return island
     elif area == "forest":
         return forest
-    else:
+    elif area == "boat":
+        return boat
+    elif area == "wilderness":
         return wilderness
  
  
@@ -300,8 +355,21 @@ while running:
  
                         elif key == "3":
                             start_response(key, get_inventory())
- 
-           
+                    
+                    elif area == "boat":
+                        if key == "1":
+                            start_response(key, responses["boat"]["1"])
+                        
+
+                        elif key == "2":
+                            start_response(key, get_inventory())
+
+                        elif key == "3":
+                            start_response(key, [ f"welcome aboard! {character_100.main_character['name']}, ready to start sailing?", "we have a long journey ahead of us.."])
+                        
+                        elif key == "4":
+                            start_response(key, responses["boat"]["4"])
+                  
             # RESPONSES
             elif state == "response":
 
@@ -319,7 +387,7 @@ while running:
                                 print("Sent back to forest.")
 
                             elif selected_choice == "5":
-                                state = "choice"
+                                state = "naming"
                                 print("Welcome aboard!")
 
                             else:
@@ -362,6 +430,11 @@ while running:
                             else:
                                 state = "choice"
 
+                        # boat responses
+                        elif area == "boat":
+                            state = "choice"
+                            print("Returned to boat choices.")
+
  
             # ENTER WILDERNESS
             elif state == "deeper":
@@ -370,13 +443,53 @@ while running:
                     area = "wilderness"
                     state = "dialogue"
                     line_index = 0
- 
- 
+
+            
+            # ENTER CHARACTER NAME
+            elif state == "naming":
+
+                if event.key == pygame.K_BACKSPACE:
+                    player_name = player_name[:-1]
+
+                elif event.key == pygame.K_RETURN:
+                    if player_name.strip():
+                        character_100.main_character["name"] = player_name.strip()
+                        state = "confirm_name"
+
+                else:
+                    if event.unicode.isprintable() and len(player_name) < 20:
+                        player_name += event.unicode
+
+
+            # CONFIRM CHARACTER NAME
+            elif state == "confirm_name":
+
+                if event.unicode.lower() == "y":
+                    state = "journey_continues"
+                    line_index = 0
+
+                elif event.unicode.lower() == "n":
+                    state = "naming"
+                    player_name = ""
+
+
+            # CONTINUE JOURNEY
+            elif state == "journey_continues":
+
+                if event.key == pygame.K_RETURN:
+                    line_index += 1
+
+                    if line_index >= len(dialogues["journey_continues"]):
+                        area = "boat"
+                        state = "choice"
+                        line_index = 0
+                        print("Journey continues on the boat.")
+
     # DRAW BACKGROUND
     screen.blit(get_background(), (0, 0))
  
     # DRAW PIRATE
-    if area == "pirate":
+    if area == "pirate" or (area == "boat" and state == "response" and selected_choice == "3"):
         screen.blit(pirate, (325, 140))
  
     # DRAW TEXT BOX
@@ -405,10 +518,58 @@ while running:
     elif state == "deeper":
         draw_text("You venture further into the forest...")
         draw_text("Press ENTER to continue.", 30, 520)
- 
+
+      # DISPLAY DEEPER FOREST
+    elif state == "deeper":
+        draw_text("You venture further into the forest...", 30, 450)
+        draw_text("Press ENTER to continue.", 30, 520)
+
+
+    # DISPLAY NAMING BOX
+    elif state == "naming":
+        draw_naming_character()
+
+
+    # DISPLAY CHARACTER NAME
+    elif state == "named":
+        draw_text(
+            f"You are called, {character_100.main_character['name']}!",
+            30, 390
+        )
+        draw_text("Press ENTER to continue.", 30, 520)
+
+
+    # DISPLAY NAME CONFIRMATION
+    elif state == "confirm_name":
+        draw_text(
+            f"Are you sure you want to be called {character_100.main_character['name']}? (Y/N)",
+            30, 390
+        )
+        draw_text("Press Y to confirm or N to change your name.", 30, 520)
+
+
+    # DISPLAY JOURNEY CONTINUES
+    elif state == "journey_continues":
+
+        if line_index == 0:
+            draw_text(
+                f"Welcome aboard, {character_100.main_character['name']}! "
+                f"{dialogues['journey_continues'][0]}",
+                30, 390
+            )
+
+        else:
+            draw_text(
+                dialogues["journey_continues"][line_index],
+                30, 390
+            )
+
+        draw_text("Press ENTER to continue.", 30, 520)
+
+
     pygame.display.flip()
     clock.tick(60)
- 
- 
+
+
 pygame.quit()
 sys.exit()
