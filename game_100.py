@@ -172,6 +172,22 @@ responses = {
         ]
     },
 
+    "boat_items": {
+        "1": [
+            "you pick up the bucket",
+            "(bucket goes into your equipment)"
+        ],
+        "2": [
+            "you pick up the old pistol",
+            "(old pistol goes into your equipment)"
+        ],
+        "3": [
+            "you pick up the map",
+            "(map goes into your equipment)"
+        ]
+    },
+
+
     "pirate_return": {
         "1": [
                     "YOU HAVEN'T GOT A WEAPON!",
@@ -181,7 +197,12 @@ responses = {
                     "EXCELLENT! YOU HAVE FOUND A WEAPON!",
                     "WELCOME ABOARD MY CREW!....",
                     "urm......",
-                    "whats your name exactly....??" ]
+                    "whats your name exactly....??" ],
+        "3": [
+            "is that a bone?....",
+            "how is that a weapon?....",
+            "go back and find a real weapon!"
+        ]
     },
     
     "forest": {
@@ -209,7 +230,11 @@ responses = {
     "wilderness": {
         "1": [
             "You look around the wilderness.",
-            "There is not much to see."
+            "There is a bone on the ground.",
+            "(Bone goes into your equipment)"],
+        "1_already": [
+            "You look around the wilderness.",
+            "You have already picked up the bone!"
         ],
         "2": [
             "You decide to turn back.",
@@ -286,6 +311,8 @@ def get_background():
         return boat
     elif area == "wilderness":
         return wilderness
+    elif area == "boat_items":
+        return boat
  
  
 # MAIN GAME LOOP
@@ -334,7 +361,6 @@ while running:
                                 inventory_100.inventory["Sword"] = 1
                                 start_response("2", responses["forest"]["2"])
                                 print("Sword added to inventory!")
- 
                             else:
                                 start_response("2", responses["forest"]["2_already"])
                                 print("Sword already collected!")
@@ -350,25 +376,60 @@ while running:
  
                     elif area == "wilderness":
  
-                        if key in ["1", "2"]:
+                        if key in [ "2"]:
                             start_response(key, responses["wilderness"][key])
+
+                        elif key == "1":
+                            if "bone" not in inventory_100.inventory:
+                                inventory_100.inventory["bone"] = 1
+                                start_response("1", responses["wilderness"]["1"])
+                                print("Bone added to inventory!")
+                            else:
+                                start_response("1", responses["wilderness"]["1_already"])
+                                print("Bone already collected!")
  
                         elif key == "3":
                             start_response(key, get_inventory())
                     
                     elif area == "boat":
+                        
                         if key == "1":
                             start_response(key, responses["boat"]["1"])
-                        
 
                         elif key == "2":
                             start_response(key, get_inventory())
 
                         elif key == "3":
-                            start_response(key, [ f"welcome aboard! {character_100.main_character['name']}, ready to start sailing?", "we have a long journey ahead of us.."])
-                        
+                            start_response(key, [
+                                f"Welcome aboard! {character_100.main_character['name']}, ready to start sailing?",
+                                "We have a long journey ahead of us.."
+                                    ])
+
                         elif key == "4":
-                            start_response(key, responses["boat"]["4"])
+                                start_response(key, responses["boat"]["4"])
+
+                    elif area == "boat_items":
+
+                            if key == "1":
+                                if "Bucket" not in inventory_100.inventory:
+                                    inventory_100.inventory["Bucket"] = 1
+                                    start_response("1", responses["boat_items"]["1"])
+                                else:
+                                    start_response("1", ["You already have the bucket!"])
+
+                            elif key == "2":
+                                if "Old Pistol" not in inventory_100.inventory:
+                                    inventory_100.inventory["Old Pistol"] = 1
+                                    start_response("2", responses["boat_items"]["2"])
+                                else:
+                                    start_response("2", ["You already have the old pistol!"])
+
+                            elif key == "3":
+                                if "Map" not in inventory_100.inventory:
+                                    inventory_100.inventory["Map"] = 1
+                                    start_response("3", responses["boat_items"]["3"])
+                                else:
+                                    start_response("3", ["You already have the map!"])
                   
             # RESPONSES
             elif state == "response":
@@ -407,6 +468,9 @@ while running:
                                 if "Sword" not in inventory_100.inventory:
                                     selected_choice = "4"
                                     selected_branch = responses["pirate_return"]["1"]
+                                elif "bone" in inventory_100.inventory and "Sword" not in inventory_100.inventory:
+                                    selected_choice = "3"
+                                    selected_branch = responses["pirate_return"]["3"]
                                 else:
                                     selected_choice = "5"
                                     selected_branch = responses["pirate_return"]["2"]
@@ -432,6 +496,18 @@ while running:
 
                         # boat responses
                         elif area == "boat":
+                            
+                            if selected_choice == "1":
+                                area = "boat_items"
+                                state = "choice"
+                                print("Looking around the boat.")
+
+                            else:
+                                state = "choice"
+                                print("Returned to boat choices.")
+
+                        elif area == "boat_items":
+                            area = "boat"
                             state = "choice"
                             print("Returned to boat choices.")
 
