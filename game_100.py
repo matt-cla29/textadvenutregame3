@@ -95,12 +95,7 @@ dialogues = {
         "You have entered inside the forest.",
         "It is dark, cold and empty except for the trees.",
         "You have no idea what sort of things are here."
-    ],
-
-    "sailing_lines": [
-    "We have a long journey ahead of us..."
-]
-
+    ]  
 }
  
 # CHOICES
@@ -401,7 +396,7 @@ while running:
                             start_response(key, get_inventory())
 
                         elif key == "3":
-                            state == "start_ship"
+                            state = "start_ship"
                             start_response(key, [
                                 f"Welcome aboard! {character_100.main_character['name']}, ready to start sailing?",
                                 "We have a long journey ahead of us.."
@@ -555,13 +550,13 @@ while running:
 
             # CONFIRM SHIP START JOURNEY
             elif state == "start_ship":
+
                 if event.unicode.lower() == "y":
-                    state = "on_water"
+                    state = "journey_continues"
                     line_index = 0
-                
+
                 elif event.unicode.lower() == "n":
                     state = "choice"
-
 
 
 
@@ -654,34 +649,23 @@ while running:
 
 
         
-    # DISPLAY SAILING CHOICE
-    elif state == "sailing_choice":
+   # DISPLAY SAILING CHOICE
+    elif state == "start_ship":
+
+        draw_text(
+            f"Welcome aboard, {character_100.main_character['name']}!",
+            30, 390
+        )
 
         draw_text(
             "Are you ready to start sailing?",
-            30, 410
+            30, 435
         )
 
         draw_text(
             "Press Y for YES or N for NO.",
-            30, 470
+            30, 500
         )
-
-
-    # DISPLAY SAILING
-    elif state == "sailing":
-
-        draw_text(
-            sailing_lines[line_index],
-            30, 410
-        )
-
-        draw_text(
-            "Press ENTER to continue.",
-            30, 520
-        )
-        pygame.display.flip()
-        clock.tick(60)
 
 
 pygame.quit()
