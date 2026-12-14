@@ -97,10 +97,11 @@ dialogues = {
         "You have no idea what sort of things are here."
     ],
 
-    "sailing_lines": [
-    "We have a long journey ahead of us..."
+   "sailing_lines": [
+    "Excellent! Let's set sail!",
+    "We have a long journey ahead of us...",
+    "Keep your eyes open!"
 ]
-
 }
  
 # CHOICES
@@ -401,11 +402,9 @@ while running:
                             start_response(key, get_inventory())
 
                         elif key == "3":
-                            state == "start_ship"
                             start_response(key, [
-                                f"Welcome aboard! {character_100.main_character['name']}, ready to start sailing?",
-                                "We have a long journey ahead of us.."
-                                    ])
+                                f"Welcome aboard, {character_100.main_character['name']}!"
+                            ])
 
                         elif key == "4":
                                 start_response(key, responses["boat"]["4"])
@@ -496,20 +495,17 @@ while running:
                             else:
                                 state = "choice"
 
-                        # boat responses
                         elif area == "boat":
-                            
+
                             if selected_choice == "1":
                                 area = "boat_items"
                                 state = "choice"
-                                print("Looking around the boat.")
 
                             elif selected_choice == "3":
-                                area == "start_ship"
+                                state = "start_ship"
 
                             else:
                                 state = "choice"
-                                print("Returned to boat choices.")
 
                         elif area == "boat_items":
                             area = "boat"
@@ -555,14 +551,13 @@ while running:
 
             # CONFIRM SHIP START JOURNEY
             elif state == "start_ship":
+
                 if event.unicode.lower() == "y":
-                    state = "on_water"
+                    state = "sailing"
                     line_index = 0
-                
+
                 elif event.unicode.lower() == "n":
                     state = "choice"
-
-
 
 
             # CONTINUE JOURNEY
@@ -581,7 +576,7 @@ while running:
     screen.blit(get_background(), (0, 0))
  
     # DRAW PIRATE
-    if area == "pirate" or (area == "boat" and state == "response" and selected_choice == "3"):
+    if area == "pirate" or (area == "boat" and ((state == "response" and selected_choice == "3") or state == "start_ship" or state == "sailing")):
         screen.blit(pirate, (325, 140))
  
     # DRAW TEXT BOX
@@ -652,13 +647,24 @@ while running:
 
         draw_text("Press ENTER to continue.", 30, 520)
 
+        # SAILING DIALOGUE
+    elif state == "sailing":
+
+        if event.key == pygame.K_RETURN:
+            line_index += 1
+
+            if line_index >= len(dialogues["sailing_lines"]):
+                line_index = 0
+                state = "choice"
+                print("Sailing dialogue finished.")
+
 
         
     # DISPLAY SAILING CHOICE
-    elif state == "sailing_choice":
+    elif state == "start_ship":
 
         draw_text(
-            "Are you ready to start sailing?",
+            f"Are you ready to start sailing, {character_100.main_character['name']}?",
             30, 410
         )
 
@@ -668,20 +674,20 @@ while running:
         )
 
 
-    # DISPLAY SAILING
     elif state == "sailing":
 
-        draw_text(
-            sailing_lines[line_index],
+            draw_text(
+            dialogues["sailing_lines"][line_index],
             30, 410
         )
 
-        draw_text(
+            draw_text(
             "Press ENTER to continue.",
             30, 520
         )
-        pygame.display.flip()
-        clock.tick(60)
+        
+    pygame.display.flip()
+    clock.tick(60)
 
 
 pygame.quit()
