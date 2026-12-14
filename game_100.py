@@ -393,7 +393,7 @@ while running:
                             else:
                                 start_response("2", responses["forest"]["2_already"])
                                 print("Sword already collected!")
- 
+
                         elif key == "3":
                             start_response(key, responses["forest"]["3"])
  
