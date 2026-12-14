@@ -6,29 +6,25 @@ import inventory_100
 
 player_name = ""
 
-def start_game():
-    pygame.init()
-     
-    # WINDOW
-    screen = pygame.display.set_mode((800, 600))
-    pygame.display.set_caption("Pirate Adventure")
-     
-    font = pygame.font.Font(None, 32)
-    clock = pygame.time.Clock()
- 
+# INITIALISE PYGAME
 pygame.init()
- 
-# WINDOW
-screen = pygame.display.set_mode((800, 600))
+pygame.font.init()
+
+# WINDOW - FULLSCREEN
+screen = pygame.display.set_mode(
+    (800, 600),
+    pygame.FULLSCREEN | pygame.SCALED
+)
+
 pygame.display.set_caption("Pirate Adventure")
- 
+
+# FONT AND CLOCK
 font = pygame.font.Font(None, 32)
 clock = pygame.time.Clock()
- 
+
 # IMAGES
 image_folder = os.path.join(os.path.dirname(__file__), "images")
- 
- 
+
 def load_image(name, size=(800, 600), alpha=False):
     try:
         image = pygame.image.load(
@@ -99,7 +95,12 @@ dialogues = {
         "You have entered inside the forest.",
         "It is dark, cold and empty except for the trees.",
         "You have no idea what sort of things are here."
-    ]
+    ],
+
+    "sailing_lines": [
+    "We have a long journey ahead of us..."
+]
+
 }
  
 # CHOICES
@@ -400,6 +401,7 @@ while running:
                             start_response(key, get_inventory())
 
                         elif key == "3":
+                            state == "start_ship"
                             start_response(key, [
                                 f"Welcome aboard! {character_100.main_character['name']}, ready to start sailing?",
                                 "We have a long journey ahead of us.."
@@ -502,6 +504,9 @@ while running:
                                 state = "choice"
                                 print("Looking around the boat.")
 
+                            elif selected_choice == "3":
+                                area == "start_ship"
+
                             else:
                                 state = "choice"
                                 print("Returned to boat choices.")
@@ -547,6 +552,17 @@ while running:
                 elif event.unicode.lower() == "n":
                     state = "naming"
                     player_name = ""
+
+            # CONFIRM SHIP START JOURNEY
+            elif state == "start_ship":
+                if event.unicode.lower() == "y":
+                    state = "on_water"
+                    line_index = 0
+                
+                elif event.unicode.lower() == "n":
+                    state = "choice"
+
+
 
 
             # CONTINUE JOURNEY
@@ -595,12 +611,6 @@ while running:
         draw_text("You venture further into the forest...")
         draw_text("Press ENTER to continue.", 30, 520)
 
-      # DISPLAY DEEPER FOREST
-    elif state == "deeper":
-        draw_text("You venture further into the forest...", 30, 450)
-        draw_text("Press ENTER to continue.", 30, 520)
-
-
     # DISPLAY NAMING BOX
     elif state == "naming":
         draw_naming_character()
@@ -643,8 +653,35 @@ while running:
         draw_text("Press ENTER to continue.", 30, 520)
 
 
-    pygame.display.flip()
-    clock.tick(60)
+        
+    # DISPLAY SAILING CHOICE
+    elif state == "sailing_choice":
+
+        draw_text(
+            "Are you ready to start sailing?",
+            30, 410
+        )
+
+        draw_text(
+            "Press Y for YES or N for NO.",
+            30, 470
+        )
+
+
+    # DISPLAY SAILING
+    elif state == "sailing":
+
+        draw_text(
+            sailing_lines[line_index],
+            30, 410
+        )
+
+        draw_text(
+            "Press ENTER to continue.",
+            30, 520
+        )
+        pygame.display.flip()
+        clock.tick(60)
 
 
 pygame.quit()
