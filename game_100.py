@@ -46,6 +46,10 @@ forest = load_image("forest.png")
 wilderness = load_image("wilderness.png")
 boat = load_image("boat.png", (800, 600), True)
 pirate = load_image("pirate.png", (150, 200), True)
+Lrocks = load_image("Lcave.png", (800, 600), True)
+Rrocks = load_image("Rcave.png", (800, 600), True)
+defeat = load_image("lose.png", (800, 600))
+cave = load_image("cave.png", (800, 600), True)
  
 # GAME VARIABLES
 area = "pirate"
@@ -98,9 +102,10 @@ dialogues = {
     ],
 
    "sailing_lines": [
-    "Excellent! Let's set sail!",
-    "We have a long journey ahead of us...",
-    "Keep your eyes open!"
+    "BRILLIANT!!!!",
+    "you might need to help me however....",
+    "i need you to tell me which direction i need to go to avoid the rocks",
+    "if we succeed, the cave with the treasure should be right in front of us!!"
 ]
 }
  
@@ -315,6 +320,28 @@ def get_background():
         return wilderness
     elif area == "boat_items":
         return boat
+
+# START GAME OVER
+def restart_game():
+    global area, state, line_index, branch_index
+    global selected_branch, selected_choice, player_name
+
+    area = "pirate"
+    state = "dialogue"
+
+    line_index = 0
+    branch_index = 0
+
+    selected_branch = []
+    selected_choice = ""
+
+    player_name = ""
+
+    # Reset inventory
+    inventory_100.inventory.clear()
+
+    # Reset character name
+    character_100.main_character["name"] = ""
  
  
 # MAIN GAME LOOP
@@ -572,12 +599,96 @@ while running:
                         line_index = 0
                         print("Journey continues on the boat.")
 
+
+            # CONTINUE SAILING
+            
+            # CONTINUE SAILING
+            elif state == "sailing":
+
+                if event.key == pygame.K_RETURN:
+                    line_index += 1
+
+                    if line_index >= len(dialogues["sailing_lines"]):
+                        line_index = 0
+                        state = "sailing_left"
+
+            # ROCK 1 - LROCK (RIGHT SURVIVES)
+            elif state == "sailing_left":
+
+                if event.key == pygame.K_RIGHT:
+                    state = "sailing_right"
+                elif event.key == pygame.K_LEFT:
+                    state = "defeat"
+
+                        # RESTART AFTER DEFEAT
+            elif state == "defeat":
+
+                if event.key == pygame.K_RETURN:
+                    restart_game()
+
+            # ROCK 2 - RROCK (LEFT SURVIVES)
+            elif state == "sailing_right":
+
+                if event.key == pygame.K_LEFT:
+                    state = "sailing_left2"
+                elif event.key == pygame.K_RIGHT:
+                    state = "defeat"
+
+                            # RESTART AFTER DEFEAT
+            elif state == "defeat":
+
+                if event.key == pygame.K_RETURN:
+                    restart_game()
+
+            # ROCK 3 - LROCK (RIGHT SURVIVES)
+            elif state == "sailing_left2":
+
+                if event.key == pygame.K_RIGHT:
+                    state = "sailing_right2"
+                elif event.key == pygame.K_LEFT:
+                    state = "defeat"
+
+                            # RESTART AFTER DEFEAT
+            elif state == "defeat":
+
+                if event.key == pygame.K_RETURN:
+                    restart_game()
+
+            # ROCK 4 - RROCK (LEFT SURVIVES)
+            elif state == "sailing_right2":
+
+                if event.key == pygame.K_LEFT:
+                    state = "cave"
+                elif event.key == pygame.K_RIGHT:
+                    state = "defeat"
+
+                        # RESTART AFTER DEFEAT
+            elif state == "defeat":
+
+                if event.key == pygame.K_RETURN:
+                    restart_game()
+
     # DRAW BACKGROUND
     screen.blit(get_background(), (0, 0))
  
     # DRAW PIRATE
     if area == "pirate" or (area == "boat" and ((state == "response" and selected_choice == "3") or state == "start_ship" or state == "sailing")):
         screen.blit(pirate, (325, 140))
+
+    
+    # DRAW SAILING IMAGES
+    if state == "sailing_left" or state == "sailing_left2":
+        screen.blit(Lrocks, (0, 0))
+
+    elif state == "sailing_right" or state == "sailing_right2":
+        screen.blit(Rrocks, (0, 0))
+
+    elif state == "defeat":
+        screen.blit(defeat, (0, 0))
+
+    elif state == "cave":
+        screen.blit(cave, (0, 0))
+
  
     # DRAW TEXT BOX
     pygame.draw.rect(screen, (120, 30, 30), text_box)
@@ -646,20 +757,7 @@ while running:
             )
 
         draw_text("Press ENTER to continue.", 30, 520)
-
-        # SAILING DIALOGUE
-    elif state == "sailing":
-
-        if event.key == pygame.K_RETURN:
-            line_index += 1
-
-            if line_index >= len(dialogues["sailing_lines"]):
-                line_index = 0
-                state = "choice"
-                print("Sailing dialogue finished.")
-
-
-        
+      
     # DISPLAY SAILING CHOICE
     elif state == "start_ship":
 
@@ -685,6 +783,25 @@ while running:
             "Press ENTER to continue.",
             30, 520
         )
+
+    elif state == "sailing_left":
+            draw_text("ROCKS AHEAD! Press RIGHT to avoid them.", 30, 410)
+
+    elif state == "sailing_right":
+            draw_text("ROCKS AHEAD! Press LEFT to avoid them.", 30, 410)
+
+    elif state == "sailing_left2":
+            draw_text("ANOTHER ROCK! Press RIGHT to avoid it.", 30, 410)
+
+    elif state == "sailing_right2":
+            draw_text("FINAL ROCK! Press LEFT to avoid it.", 30, 410)
+
+    elif state == "defeat":
+            draw_text("YOU CRASHED! GAME OVER!", 30, 410)
+            draw_text("Press ENTER to start again.", 30, 470)
+
+    elif state == "cave":
+            draw_text("YOU MADE IT! YOU HAVE REACHED THE CAVE!", 30, 410)
         
     pygame.display.flip()
     clock.tick(60)
