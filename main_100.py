@@ -75,6 +75,14 @@ while True:
 
     screen.blit(background, (0, 0))
 
+    # CREDIT - BOTTOM RIGHT ON ALL PAGES
+    credit = text_font.render("@ matthew clark", True, (255, 255, 255))
+
+    screen.blit(
+        credit,
+        credit.get_rect(bottomright=(780, 585))
+    )
+
     # =========================
     # MAIN MENU
     # =========================
@@ -104,7 +112,9 @@ while True:
         text = button_font.render("CLOSE", True, (255, 255, 255))
         screen.blit(text, text.get_rect(center=close_button.center))
 
-    # =========================
+
+
+       # =========================
     # CONTROLS PAGE
     # =========================
 
@@ -119,7 +129,8 @@ while True:
             "1. Press ENTER to move through dialogue.",
             "2. Press a NUMBER to select a choice.",
             "3. Read the dialogue carefully.",
-            "4. Choose your responses to progress."
+            "4. Choose your responses to progress.",
+            "5. Use LEFT or RIGHT to avoid rocks."
         ]
 
         y = 230
@@ -136,6 +147,15 @@ while True:
 
         text = button_font.render("BACK", True, (255, 255, 255))
         screen.blit(text, text.get_rect(center=back_button.center))
+
+        # CREDIT - BOTTOM RIGHT
+        credit = text_font.render("@ matthew clark", True, (255, 255, 255))
+
+        screen.blit(
+            credit,
+            credit.get_rect(bottomright=(780, 585))
+        )
+
 
     # =========================
     # EVENTS
